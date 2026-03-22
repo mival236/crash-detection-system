@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  role         String    @default("admin")
+  createdAt    DateTime  @default(now())
+  vehicles     Vehicle[]
+}
+
+model Vehicle {
+  id         String       @id
+  ownerId    String
+  makeModel  String
+  status     String       @default("active")
+  createdAt  DateTime     @default(now())
+  owner      User         @relation(fields: [ownerId], references: [id])
+  crashes    CrashEvent[]
+}
+
+model CrashEvent {
+  id         String   @id @default(uuid())
+  vehicleId  String
+  latitude   Float
+  longitude  Float
+  severity   String
+  timestamp  DateTime
+  handled    Boolean  @default(false)
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+}
